@@ -287,7 +287,56 @@ for label, lang_key, script_title in languages:
 
 # Render compiled 3-tier interlinear structural matrix
 df_matrix = pd.DataFrame(compiled_output)
-st.dataframe(df_matrix, use_container_width=True, hide_index=True)
+
+# 1. Custom CSS for larger text, full sentence wrapping, and clean printing
+st.markdown(
+    """
+    <style>
+    .interlinear-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 18px; /* Larger text for Dravidian scripts & Leipzig glosses */
+        line-height: 1.6;
+        margin-top: 10px;
+        margin-bottom: 16px;
+    }
+    .interlinear-table th, .interlinear-table td {
+        border: 1px solid #d3d3d3;
+        padding: 12px 15px;
+        text-align: left;
+        white-space: normal !important; /* Wraps long sentences instead of truncating */
+        word-wrap: break-word;
+    }
+    .interlinear-table th {
+        background-color: #f0f2f6;
+        font-weight: bold;
+    }
+    @media print {
+        .interlinear-table {
+            font-size: 16px;
+            page-break-inside: auto;
+        }
+        .interlinear-table tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# 2. Display the wrapped, larger-font table (replaces st.dataframe)
+html_table = df_matrix.to_html(index=False, classes="interlinear-table")
+st.markdown(html_table, unsafe_allow_html=True)
+
+# 3. Option A: Download full translations as UTF-8 CSV (preserves Tamil/Telugu/Kannada/Malayalam)
+st.download_button(
+    label="📥 Download Full Translations (CSV)",
+    data=df_matrix.to_csv(index=False).encode("utf-8-sig"),
+    file_name="dravidian_interlinear_translations.csv",
+    mime="text/csv",
+)
 
 # Leipzig Abbreviations Legend
 with st.expander("📖 Leipzig Glossing Abbreviations Reference"):
